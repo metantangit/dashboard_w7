@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* 토스증권 톤 토큰 (JC도안 강의 덱 DESIGN.md 기준) */
+:root {
+  --bg: #0e0f13;
+  --card: #191b21;
+  --ink: #eaecef; /* 제목 */
+  --sub: #9aa1ac; /* 본문 */
+  --muted: #6a7280; /* 라벨 */
+  --line: #24262e; /* 경계 */
+  --up: #f6465d; /* 상승 (한국 관례) */
+  --down: #4c82fb; /* 하락 */
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, system-ui, "Malgun Gothic", sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 숫자는 폭이 일정한 tabular 숫자로 (정렬 흔들림 방지) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
