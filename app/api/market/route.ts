@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { SYMBOLS } from "@/lib/symbols";
 import { getSampleQuote } from "@/lib/sample";
+import { signedMagnitude, type DirectionSign } from "@/lib/market-direction";
 import type { MarketResponse, Quote, SymbolMeta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ function parseNum(v: unknown): number {
 }
 
 /** 지수 방향 코드 → 부호. "1","2"=상승(+1) / "4","5"=하락(-1) / "3"=보합(0) */
-function signFromCode(code: unknown): number {
+function signFromCode(code: unknown): DirectionSign {
   if (code === "1" || code === "2") return 1;
   if (code === "4" || code === "5") return -1;
   return 0;
@@ -84,8 +85,8 @@ async function fetchIndexQuote(meta: SymbolMeta): Promise<Quote | null> {
   if (!Number.isFinite(price)) return null;
 
   const sign = signFromCode(code);
-  const change = Number.isFinite(mag) ? sign * mag : 0;
-  const changePercent = Number.isFinite(ratio) ? sign * ratio : 0;
+  const change = signedMagnitude(mag, sign);
+  const changePercent = signedMagnitude(ratio, sign);
   const previousClose = price - change;
 
   const marketStatus =
