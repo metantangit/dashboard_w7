@@ -5,6 +5,7 @@ import { WATCHLIST } from "@/lib/watchlist";
 import StockCard, { type StockQuote } from "@/components/StockCard";
 import StockDetailSheet from "@/components/StockDetailSheet";
 import RealEstateSection from "@/components/RealEstateSection";
+import { getWatchlistVisibility } from "@/lib/watchlist-visibility";
 
 const POLL_MS = 90_000;
 const GAP_MS = 550; // 키움 유량=1 → 순차 호출 사이 간격
@@ -44,7 +45,8 @@ async function fetchOne(
         return { code, label, price, change, changePercent, spark };
       }
     } catch {
-      // 무시하고 재시도
+      await sleep(800);
+      continue;
     }
     await sleep(800);
   }
@@ -85,6 +87,8 @@ export default function InvestView() {
 
   // 전부 실패 = 키움 키 미연결(레포만 받은 사람)
   const allFailed = stocks.every((s) => s.error);
+  const { showConnectionNotice, showStockCards } =
+    getWatchlistVisibility(allFailed);
   const openStock = openCode
     ? (stocks.find((s) => s.code === openCode) ?? null)
     : null;
@@ -111,7 +115,7 @@ export default function InvestView() {
           </span>
         </div>
 
-        {allFailed ? (
+        {showConnectionNotice ? (
           <div className="rounded-2xl border border-dashed border-[#2a2d35] bg-[#191b21] p-6">
             <div className="text-[15px] font-bold text-[#eaecef]">
               키움 API 연결이 필요합니다
@@ -124,7 +128,9 @@ export default function InvestView() {
               에 넣어주세요. (홈 탭의 환율·지수는 키 없이 바로 됩니다.)
             </p>
           </div>
-        ) : (
+        ) : null}
+
+        {showStockCards ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {stocks.map((s) => (
               <StockCard
@@ -134,7 +140,7 @@ export default function InvestView() {
               />
             ))}
           </div>
-        )}
+        ) : null}
       </section>
 
       {/* 부동산 실거래 — 국토부 30평대 */}
